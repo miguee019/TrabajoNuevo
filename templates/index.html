@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GolDirecto Ultimate | Master Dashboard 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* MEGA DASHBOARD STYLES */
+        .master-grid { display: grid; grid-template-columns: 2.5fr 1fr; gap: 30px; max-width: 1500px; margin: 0 auto; padding: 20px; }
+        
+        .league-hub-card { background: var(--card-bg); border-radius: 20px; padding: 25px; margin-bottom: 40px; border: 1px solid var(--border); box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
+        .league-title-flex { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px; }
+        .league-title-flex h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--accent); }
+        
+        .league-sub-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+        
+        .result-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+        .mini-res-card { min-width: 160px; background: var(--bg); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+        .mini-res-card b { display: block; color: var(--accent); font-size: 1.1rem; }
+        
+        .full-standing-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .full-standing-table th { text-align: left; padding: 8px; color: var(--text-dim); border-bottom: 1px solid var(--border); }
+        .full-standing-table td { padding: 8px; border-bottom: 1px solid var(--border); }
+        
+        .scorer-pill { background: var(--bg); padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; border-left: 3px solid var(--primary); }
+        
+        .news-hero-banner { background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&q=80&w=1200'); background-size: cover; padding: 40px; border-radius: 20px; text-align: center; margin-bottom: 40px; }
+    </style>
+</head>
+<body>
+    <div class="ticker-wrap"><div class="ticker">ELITE FOOTBALL MASTER DASHBOARD • WORLD CUP 2026 • TODOS LOS RESULTADOS • TODAS LAS TABLAS • NOTICIAS GLOBALES • SIN ANUNCIOS •</div></div>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo">GOLDIRECTO <span style="color:var(--live)">ULTIMATE</span></div>
+            <nav class="main-nav">
+                <a href="#" class="active">Dashboard</a>
+                <a href="#wc-section">Mundial</a>
+                <a href="#leagues-hub">Ligas Elite</a>
+                <a href="#news">Noticias</a>
+            </nav>
+            <button id="theme-toggle">NIGHT/DAY</button>
+        </div>
+    </header>
+
+    <!-- HERO WC 2026 -->
+    <section class="hero-wc" id="wc-section">
+        <div class="hero-content">
+            <span class="live-label pulse">COBERTURA MUNDIAL 2026</span>
+            {% if hero %}
+            <div class="hero-score-grid">
+                <div class="hero-team"><img src="{{ hero.homeTeam.crest }}" class="hero-crest"><h2>{{ hero.homeTeam.shortName }}</h2></div>
+                <div class="hero-vs"><div class="score-display">{% if hero.status == 'SCHEDULED' %} VS {% else %} {{ hero.score.fullTime.home }} - {{ hero.score.fullTime.away }} {% endif %}</div><p>{{ hero.status }}</p></div>
+                <div class="hero-team"><img src="{{ hero.awayTeam.crest }}" class="hero-crest"><h2>{{ hero.awayTeam.shortName }}</h2></div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <main class="master-grid">
+        
+        <!-- COLUMNA PRINCIPAL: LIGAS Y MUNDIAL -->
+        <div class="main-column">
+            
+            <section id="leagues-hub">
+                <h1 class="section-title">Global League Hub</h1>
+                
+                {% for name, data in master_leagues.items() %}
+                <div class="league-hub-card">
+                    <div class="league-title-flex">
+                        <h2>{{ name }}</h2>
+                        <span style="font-size:0.7rem; color:var(--text-dim);">DATOS ACTUALIZADOS</span>
+                    </div>
+
+                    <div class="result-strip">
+                        {% for m in data.results %}
+                        <div class="mini-res-card">
+                            <span style="font-size:0.6rem;">{{ m.utcDate[5:10] }}</span>
+                            <p style="font-size:0.7rem; margin:5px 0;">{{ m.homeTeam.shortName }} vs {{ m.awayTeam.shortName }}</p>
+                            <b>{{ m.score.fullTime.home }} - {{ m.score.fullTime.away }}</b>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="league-sub-grid">
+                        <div class="table-area">
+                            <h3>Clasificación</h3>
+                            <table class="full-standing-table">
+                                <thead><tr><th>#</th><th>Club</th><th>Pts</th></tr></thead>
+                                <tbody>
+                                    {% for row in data.standings %}
+                                    <tr>
+                                        <td>{{ row.position }}</td>
+                                        <td><img src="{{ row.team.crest }}" style="width:16px;"> {{ row.team.name }}</td>
+                                        <td style="font-weight:bold; color:var(--accent);">{{ row.points }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="stats-area">
+                            <h3>Goleadores</h3>
+                            {% for s in data.scorers %}
+                            <div class="scorer-pill">
+                                <span>{{ s.player.name }}</span>
+                                <b style="color:var(--accent);">{{ s.goals }}</b>
+                            </div>
+                            {% endfor %}
+                            <div class="city-card" style="margin-top:20px; background:var(--bg);">
+                                <h4 style="font-size:0.8rem; color:var(--accent);">DATO DE LIGA</h4>
+                                <p style="font-size:0.7rem;">Máxima competitividad europea en vivo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </section>
+
+            <!-- MUNDIAL GROUPS (RE-INTEGRATED) -->
+            <section id="groups">
+                <h1 class="section-title">Grupos Mundial 2026</h1>
+                <div class="groups-grid">
+                    {% for group in wc_standings %}
+                    <div class="group-box">
+                        <h3>Grupo {{ group.group }}</h3>
+                        <table>
+                            {% for row in group.table %}
+                            <tr>
+                                <td>{{ row.position }}</td>
+                                <td>{{ row.team.shortName }}</td>
+                                <td style="text-align:right; font-weight:bold;">{{ row.points }}</td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- SIDEBAR: NOTICIAS Y SEDES -->
+        <aside class="sidebar">
+            <div id="news" class="stat-box">
+                <h3>Últimas Globales</h3>
+                {% for n in news %}
+                <a href="{{ n.link }}" target="_blank" class="news-mini-card">
+                    <span class="source-tag">{{ n.source }}</span>
+                    <p>{{ n.title }}</p>
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="stat-box" id="sedes">
+                <h3>Sedes 2026</h3>
+                {% for city in host_cities %}
+                <div class="news-mini-card">
+                    <b style="color:var(--accent)">{{ city.city }}</b>
+                    <p style="font-size:0.7rem;">{{ city.stadium }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <a href="#wc-section" class="floating-action" style="position:static; display:block; text-align:center; margin-top:20px;">BACK TO WORLD CUP</a>
+        </aside>
+
+    </main>
+
+    <footer>
+        <div class="logo">GOLDIRECTO ULTIMATE</div>
+        <p>© 2026 MEGA SPORTS HUB • SIN ANUNCIOS • ALTO RENDIMIENTO</p>
+    </footer>
+
+    <script>
+        const btn = document.getElementById('theme-toggle');
+        btn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+        });
+    </script>
+</body>
+</html>
